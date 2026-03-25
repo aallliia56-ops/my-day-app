@@ -1,0 +1,2007 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Day</title>
+  <style>
+    :root{
+      --panel:#ffffff;
+      --border:rgba(20, 30, 60, .12);
+      --text:#1b2540;
+      --muted:#5c6b8a;
+
+      --accent:#3b82f6;
+      --accent2:#22c55e;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+
+      --shadow: 0 10px 24px rgba(10, 20, 40, .08);
+      --r:18px;
+
+      --kid1:#eaf2ff;
+      --kid2:#eafff2;
+
+      --font: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--font); color:var(--text);
+      background:linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+    }
+    .wrap{max-width:1150px;margin:0 auto;padding:14px}
+
+    header{
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      margin-bottom:12px;
+      padding:12px 14px;
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+    }
+    h1{margin:0;font-size:18px}
+    .sub{color:var(--muted);font-size:12.5px}
+    .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+    button, select, input{
+      font-family:inherit; font-size:14px; color:var(--text);
+      border:1px solid var(--border);
+      background:#fff;
+      padding:10px 12px; border-radius:14px; outline:none;
+      box-shadow:0 6px 14px rgba(10,20,40,.05);
+    }
+    button{cursor:pointer}
+    button.primary{
+      background:linear-gradient(135deg, rgba(59,130,246,.95), rgba(34,197,94,.90));
+      color:#fff; border:none;
+      box-shadow:0 10px 18px rgba(59,130,246,.18);
+    }
+    button.ghost{background:#fff}
+    button.danger{
+      background:rgba(239,68,68,.10);
+      border-color:rgba(239,68,68,.28);
+      box-shadow:none;
+    }
+
+    .panel{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .hd{
+      padding:12px 14px;
+      border-bottom:1px solid rgba(20, 30, 60, .08);
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      background:linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+    }
+    .bd{padding:14px}
+    .clock{font-size:24px;font-weight:900;letter-spacing:.3px}
+    .tiny{font-size:12px;color:var(--muted)}
+    .hint{color:var(--muted);font-size:12px; line-height:1.4}
+
+    .kidLayout{
+      display:grid; gap:12px;
+      grid-template-columns: 1fr 260px;
+      align-items:start;
+    }
+    @media(max-width:950px){
+      .kidLayout{grid-template-columns:1fr}
+    }
+
+    .timelineBox{
+      position:relative;
+      background:linear-gradient(180deg, #f7fbff 0%, #ffffff 100%);
+      border:1px solid rgba(20,30,60,.08);
+      border-radius:18px;
+      overflow:hidden;
+      min-height:640px;
+      box-shadow:0 10px 20px rgba(10,20,40,.05);
+    }
+
+    .timelineLine{
+      position:absolute; top:14px; bottom:14px;
+      left:50%; width:6px; transform:translateX(-50%);
+      background:linear-gradient(180deg, rgba(59,130,246,.85), rgba(34,197,94,.85));
+      border-radius:999px;
+      opacity:.40;
+      z-index:0;
+    }
+
+    .lane{
+      position:absolute;
+      top:14px; bottom:14px;
+      right:12px;
+      width:92px;
+      border-radius:18px;
+      border:1px solid rgba(20,30,60,.08);
+      overflow:hidden;
+      z-index:2;
+      background:#fff;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);
+    }
+
+    .lane.road{ background:linear-gradient(180deg, #f5f7fb 0%, #ffffff 100%); }
+    .lane.road:before{
+      content:"";
+      position:absolute; inset:10px 22px;
+      border-radius:16px;
+      background:linear-gradient(180deg, rgba(30,41,59,.10), rgba(30,41,59,.06));
+      border:1px solid rgba(30,41,59,.10);
+    }
+    .lane.road:after{
+      content:"";
+      position:absolute; top:18px; bottom:18px;
+      left:50%; width:3px; transform:translateX(-50%);
+      background:repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,.95) 0px,
+        rgba(255,255,255,.95) 16px,
+        rgba(255,255,255,0) 16px,
+        rgba(255,255,255,0) 28px
+      );
+      border-radius:999px;
+      opacity:.95;
+    }
+
+    .lane.rail{ background:linear-gradient(180deg, #f7fbff 0%, #ffffff 100%); }
+    .lane.rail:before, .lane.rail:after{
+      content:"";
+      position:absolute; top:14px; bottom:14px;
+      width:6px;
+      background:linear-gradient(180deg, rgba(15,23,42,.18), rgba(15,23,42,.10));
+      border-radius:999px;
+      opacity:.9;
+    }
+    .lane.rail:before{ left:28px; }
+    .lane.rail:after{ right:28px; }
+    .lane.rail .ties{
+      position:absolute; top:18px; bottom:18px; left:16px; right:16px;
+      background:repeating-linear-gradient(
+        to bottom,
+        rgba(148,163,184,.45) 0px,
+        rgba(148,163,184,.45) 6px,
+        rgba(255,255,255,0) 6px,
+        rgba(255,255,255,0) 22px
+      );
+      border-radius:14px;
+      opacity:.8;
+    }
+
+    .lane.sky{
+      background:linear-gradient(180deg, rgba(59,130,246,.12) 0%, rgba(255,255,255,1) 70%);
+    }
+    .lane.sky:before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(circle at 24px 40px, rgba(255,255,255,.85) 0 16px, transparent 18px),
+        radial-gradient(circle at 70px 110px, rgba(255,255,255,.80) 0 18px, transparent 20px),
+        radial-gradient(circle at 44px 190px, rgba(255,255,255,.70) 0 16px, transparent 18px),
+        radial-gradient(circle at 64px 280px, rgba(255,255,255,.75) 0 18px, transparent 20px);
+      opacity:.9;
+    }
+
+    .car{
+      position:absolute;
+      right:26px;
+      top:0;
+      transform:translateY(-50%);
+      width:52px;height:52px;border-radius:20px;
+      display:grid;place-items:center;
+      font-size:28px;
+      background:#fff;
+      border:1px solid rgba(20,30,60,.10);
+      box-shadow:0 14px 26px rgba(10,20,40,.10);
+      transition:.25s;
+      z-index:6;
+    }
+    .carLabel{
+      position:absolute;
+      right:18px;
+      top:0;
+      transform:translateY(10px);
+      font-size:16px;
+      color:#1b2540;
+      background:#fff;
+      border:1px solid rgba(20,30,60,.10);
+      padding:6px 10px;
+      border-radius:999px;
+      white-space:nowrap;
+      max-width:190px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      box-shadow:0 10px 18px rgba(10,20,40,.08);
+      z-index:6;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+    }
+
+    .beam{
+      position:absolute;
+      height:14px;
+      border-radius:999px;
+      z-index:3;
+      pointer-events:none;
+      opacity:.92;
+      background:linear-gradient(
+        to left,
+        rgba(59,130,246,.00) 0%,
+        rgba(59,130,246,.18) 30%,
+        rgba(59,130,246,.35) 70%,
+        rgba(59,130,246,.55) 100%
+      );
+      filter: blur(.2px);
+    }
+    .beamHead{
+      position:absolute;
+      width:0;height:0;
+      z-index:3;
+      pointer-events:none;
+      border-top:7px solid transparent;
+      border-bottom:7px solid transparent;
+      border-left:10px solid rgba(59,130,246,.55);
+    }
+
+    .block{
+      position:absolute;
+      left:10px;
+      right:180px;
+      border-radius:16px;
+      border:1px solid rgba(20,30,60,.10);
+      background:#fff;
+      display:flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      overflow:hidden;
+      box-shadow:0 10px 18px rgba(10,20,40,.05);
+      z-index:4;
+    }
+    .block .emo{
+      width:34px;height:34px;border-radius:14px;font-size:18px;
+      display:grid; place-items:center;
+      background:linear-gradient(135deg, rgba(59,130,246,.12), rgba(34,197,94,.10));
+      border:1px solid rgba(20,30,60,.08);
+      flex:0 0 auto;
+    }
+    .block .btxt{min-width:0}
+    .block .bname{
+      font-size:12px; font-weight:950;
+      overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+    .block .btime{font-size:10.5px;color:var(--muted)}
+    .block.current{
+      border-color:rgba(34,197,94,.30);
+      background:linear-gradient(135deg, rgba(34,197,94,.10), #fff);
+    }
+
+    .block.fixed{
+      border-color:rgba(59,130,246,.28);
+      background:linear-gradient(135deg, rgba(59,130,246,.10), #fff);
+    }
+
+    .markerLine{
+      position:absolute;
+      left:10px;
+      right:112px;
+      height:0;
+      border-top:2px dashed rgba(239,68,68,.45);
+      z-index:2;
+    }
+    .markerTag{
+      position:absolute;
+      left:10px;
+      transform:translateY(-50%);
+      background:#fff;
+      border:1px solid rgba(239,68,68,.25);
+      color:#7a1e1e;
+      font-size:11px;
+      font-weight:900;
+      padding:7px 10px;
+      border-radius:999px;
+      box-shadow:0 10px 18px rgba(10,20,40,.06);
+      z-index:2;
+      white-space:nowrap;
+      max-width: calc(100% - 140px);
+      overflow:hidden;
+      text-overflow:ellipsis;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .markerPill{
+      width:26px;height:26px;border-radius:10px;
+      display:grid;place-items:center;
+      border:1px solid rgba(20,30,60,.10);
+      background:#fff;
+      box-shadow:0 8px 14px rgba(10,20,40,.05);
+      flex:0 0 auto;
+    }
+    .markerTag.wake{
+      border-color:rgba(59,130,246,.25);
+      color:#0f3d74;
+    }
+    .markerLine.wake{
+      border-top-color:rgba(59,130,246,.45);
+    }
+
+    .hourScale{
+      position:absolute;
+      top:14px; bottom:14px;
+      right:112px;
+      width:58px;
+      pointer-events:none;
+      z-index:3;
+    }
+    .hourTick{
+      position:absolute;
+      right:0;
+      transform:translateY(-50%);
+      font-size:11px;
+      color:rgba(27,37,64,.75);
+      background:rgba(255,255,255,.92);
+      border:1px solid rgba(20,30,60,.10);
+      padding:4px 6px;
+      border-radius:999px;
+      box-shadow:0 8px 14px rgba(10,20,40,.06);
+      white-space:nowrap;
+    }
+    .hourDash{
+      position:absolute;
+      right:56px;
+      width:10px;
+      height:0;
+      border-top:2px solid rgba(20,30,60,.16);
+      transform:translateY(-50%);
+    }
+
+    .precision{ display:none !important; }
+
+    .nowNextBar{
+      margin-top:10px;
+      border-radius:18px;
+      border:1px solid rgba(20,30,60,.08);
+      background:#fff;
+      box-shadow:0 10px 18px rgba(10,20,40,.05);
+      padding:10px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    @media(max-width:650px){
+      .nowNextBar{grid-template-columns:1fr}
+    }
+    .nnCard{
+      border-radius:16px;
+      border:1px solid rgba(20,30,60,.08);
+      background:linear-gradient(135deg, var(--kid1), #fff);
+      padding:10px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-height:58px;
+    }
+    .nnCard.now{background:linear-gradient(135deg, var(--kid2), #fff)}
+    .nnTag{
+      margin-left:auto;
+      font-size:12px;
+      font-weight:900;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(20,30,60,.10);
+      background:#fff;
+      white-space:nowrap;
+    }
+    .nnTag.now{background:rgba(34,197,94,.12); border-color:rgba(34,197,94,.24)}
+    .nnTag.next{background:rgba(59,130,246,.10); border-color:rgba(59,130,246,.22)}
+    .nnTitle{font-weight:1000; font-size:13.5px; margin:0}
+    .nnTime{font-size:11.5px; color:var(--muted); margin-top:2px}
+    .nnEmoji{
+      width:44px;height:44px;border-radius:16px;
+      display:grid;place-items:center;font-size:24px;
+      background:#fff;
+      border:1px solid rgba(20,30,60,.10);
+      box-shadow:0 8px 14px rgba(10,20,40,.06);
+      flex:0 0 auto;
+    }
+
+    .miniWrap{
+      border-radius:18px;
+      border:1px solid rgba(20,30,60,.08);
+      background:rgba(247,251,255,.9);
+      padding:10px;
+      box-shadow:0 10px 18px rgba(10,20,40,.04);
+    }
+    .miniTitle{
+      display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:8px
+    }
+    .miniList{
+      display:flex;flex-direction:column;gap:6px;
+      max-height:560px; overflow:auto; padding-right:4px
+    }
+    .miniItem{
+      display:flex;align-items:center;gap:8px;
+      padding:8px 10px;
+      border-radius:14px;
+      border:1px solid rgba(20,30,60,.08);
+      background:#fff;
+      font-size:12px;
+    }
+    .miniItem .emo2{
+      width:30px;height:30px;border-radius:12px;font-size:17px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg, rgba(59,130,246,.12), rgba(34,197,94,.10));
+      border:1px solid rgba(20,30,60,.08);
+      flex:0 0 auto;
+    }
+    .miniItem .meta{color:var(--muted); font-size:11px}
+
+    .row2{
+      display:grid; gap:12px;
+      grid-template-columns: 360px 1fr;
+      align-items:stretch;
+    }
+    @media(max-width:950px){ .row2{grid-template-columns:1fr} }
+
+    .paletteGrid{
+      display:grid; gap:10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .taskTile{
+      background:#fff;
+      border:1px solid rgba(20,30,60,.10);
+      border-radius:18px;
+      padding:12px;
+      display:flex; gap:10px; align-items:center;
+      cursor:pointer;
+      transition:.15s transform, .15s border-color, .15s box-shadow;
+      user-select:none;
+      box-shadow:0 8px 18px rgba(10,20,40,.06);
+    }
+    .taskTile:hover{transform:translateY(-1px); border-color:rgba(59,130,246,.28)}
+    .emoTpl{
+      width:44px;height:44px;border-radius:16px;
+      display:grid;place-items:center;
+      font-size:22px;
+      background:linear-gradient(135deg, rgba(59,130,246,.12), rgba(34,197,94,.10));
+      border:1px solid rgba(20,30,60,.08);
+      flex:0 0 auto;
+    }
+    .tname{font-weight:900}
+    .tmini{font-size:11.5px;color:var(--muted)}
+
+    .schedList{display:flex;flex-direction:column;gap:10px}
+    .schedItem{
+      background:#fff;
+      border:1px solid rgba(20,30,60,.10);
+      border-radius:18px;
+      padding:12px;
+      display:flex; gap:12px; align-items:center;
+      box-shadow:0 10px 20px rgba(10,20,40,.06);
+    }
+    .schedItem.current{
+      border-color:rgba(34,197,94,.30);
+      background:linear-gradient(135deg, rgba(34,197,94,.10), #fff);
+    }
+    .schedItem.fixed{
+      border-color:rgba(59,130,246,.26);
+      background:linear-gradient(135deg, rgba(59,130,246,.08), #fff);
+    }
+    .timeBox{
+      min-width:160px;
+      display:flex; flex-direction:column; gap:2px;
+      color:var(--muted); font-size:12px;
+    }
+    .timeBox b{color:var(--text); font-size:14px}
+    .spacer{flex:1}
+    .iconBtn{padding:8px 10px; border-radius:14px; background:#fff; box-shadow:none}
+
+    .sleepPanel{
+      border:1px solid rgba(59,130,246,.16);
+      background:rgba(59,130,246,.06);
+      border-radius:18px;
+      padding:12px;
+      box-shadow:0 10px 18px rgba(10,20,40,.04);
+      margin-bottom:12px;
+      display:grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap:10px;
+      align-items:center;
+    }
+    @media(max-width:650px){
+      .sleepPanel{grid-template-columns:1fr}
+    }
+    .sleepPanel b{font-size:13px}
+    .sleepPanel .note{font-size:12px;color:var(--muted)}
+    .sleepPanel input[type="time"]{min-width:160px}
+
+    .schoolPanel{
+      border:1px solid rgba(34,197,94,.16);
+      background:rgba(34,197,94,.06);
+      border-radius:18px;
+      padding:12px;
+      box-shadow:0 10px 18px rgba(10,20,40,.04);
+      margin-bottom:12px;
+      display:grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap:10px;
+      align-items:center;
+    }
+    @media(max-width:650px){
+      .schoolPanel{grid-template-columns:1fr}
+    }
+    .schoolPanel b{font-size:13px}
+    .schoolPanel .note{font-size:12px;color:var(--muted)}
+    .schoolPanel input[type="time"]{min-width:160px}
+
+    .vehiclePanel{
+      border:1px solid rgba(34,197,94,.16);
+      background:rgba(34,197,94,.06);
+      border-radius:18px;
+      padding:12px;
+      box-shadow:0 10px 18px rgba(10,20,40,.04);
+      margin-bottom:12px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .vehiclePanel b{font-size:13px}
+    .vehiclePanel .note{font-size:12px;color:var(--muted)}
+    .vehiclePanel select{min-width:220px}
+
+    .modalBack{
+      position:fixed; inset:0;
+      background:rgba(10,20,40,.35);
+      display:none;
+      align-items:center; justify-content:center;
+      padding:14px;
+      z-index:50;
+    }
+    .modal{
+      width:min(520px, 100%);
+      background:#fff;
+      border:1px solid rgba(20,30,60,.12);
+      border-radius:20px;
+      box-shadow:0 18px 40px rgba(10,20,40,.18);
+      overflow:hidden;
+    }
+    .modal .mhd{
+      padding:12px 14px;
+      border-bottom:1px solid rgba(20,30,60,.10);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      background:linear-gradient(180deg, #ffffff, #f7fbff);
+    }
+    .modal .mbd{padding:14px}
+    .fields{display:grid;gap:10px; grid-template-columns:1fr 1fr}
+    .fields .field{display:flex;flex-direction:column;gap:6px}
+    .fields label{font-size:12px;color:var(--muted)}
+    .mft{
+      padding:12px 14px;
+      border-top:1px solid rgba(20,30,60,.10);
+      display:flex; gap:10px; justify-content:flex-start; flex-wrap:wrap;
+      background:#fff;
+    }
+
+    .weekGrid{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap:12px;
+    }
+    @media(max-width:980px){
+      .weekGrid{grid-template-columns: repeat(2, minmax(0, 1fr));}
+    }
+    @media(max-width:650px){
+      .weekGrid{grid-template-columns: 1fr;}
+    }
+    .weekCard{
+      border-radius:18px;
+      border:1px solid rgba(20,30,60,.10);
+      background:#fff;
+      box-shadow:0 10px 18px rgba(10,20,40,.05);
+      overflow:hidden;
+      cursor:pointer;
+      transition:.15s transform, .15s border-color, .15s box-shadow;
+    }
+    .weekCard:hover{
+      transform:translateY(-1px);
+      border-color:rgba(59,130,246,.28);
+      box-shadow:0 14px 26px rgba(10,20,40,.08);
+    }
+    .weekCardHd{
+      padding:12px 14px;
+      background:linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+      border-bottom:1px solid rgba(20,30,60,.08);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .weekDayName{
+      font-weight:1000;
+      font-size:14px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .weekBadge{
+      font-size:11px;
+      font-weight:900;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(20,30,60,.10);
+      background:#fff;
+      color:rgba(27,37,64,.85);
+      white-space:nowrap;
+    }
+    .weekCardBd{padding:12px 14px}
+    .weekMetaRow{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .pill{
+      font-size:11px;
+      font-weight:900;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(20,30,60,.10);
+      background:#fff;
+      white-space:nowrap;
+      color:rgba(27,37,64,.88);
+    }
+    .pill.blue{background:rgba(59,130,246,.10);border-color:rgba(59,130,246,.20)}
+    .pill.green{background:rgba(34,197,94,.10);border-color:rgba(34,197,94,.20)}
+    .pill.red{background:rgba(239,68,68,.10);border-color:rgba(239,68,68,.20)}
+    .weekList{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      max-height:240px;
+      overflow:auto;
+      padding-right:4px;
+    }
+    .weekItem{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:14px;
+      border:1px solid rgba(20,30,60,.08);
+      background:#fff;
+      font-size:12px;
+    }
+    .weekItem .emo2{
+      width:30px;height:30px;border-radius:12px;font-size:17px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg, rgba(59,130,246,.12), rgba(34,197,94,.10));
+      border:1px solid rgba(20,30,60,.08);
+      flex:0 0 auto;
+    }
+    .weekItem .meta{color:var(--muted); font-size:11px}
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🌈 My Day</h1>
+      <div class="sub">Day window supports Bedtime after midnight (e.g., Wake 08:30, Bed 01:00). School is fixed like Sleep.</div>
+    </div>
+    <div class="tools">
+      <select id="daySelect" title="Day">
+        <option value="0">Sunday</option>
+        <option value="1">Monday</option>
+        <option value="2">Tuesday</option>
+        <option value="3">Wednesday</option>
+        <option value="4">Thursday</option>
+        <option value="5">Friday</option>
+        <option value="6">Saturday</option>
+      </select>
+
+      <button id="weekBtn" class="ghost">Week View 📅</button>
+      <button id="toggleMode" class="primary">Parent Mode 🔧</button>
+      <button id="reset" class="danger">Reset</button>
+    </div>
+  </header>
+
+  <div id="mainView">
+    <section class="panel" id="kidPanel">
+      <div class="hd">
+        <div>
+          <div class="clock" id="clock">--:--</div>
+          <div class="sub" id="todayLabel">Day: —</div>
+        </div>
+        <div class="tiny" id="dayWindow">—</div>
+      </div>
+
+      <div class="bd">
+        <div class="kidLayout">
+          <div>
+            <div class="timelineBox" id="timelineBox">
+              <div class="timelineLine"></div>
+
+              <div class="lane road" id="lane">
+                <div class="ties" id="railTies" style="display:none"></div>
+              </div>
+
+              <div class="car" id="car">🚗</div>
+              <div class="carLabel" id="carLabel">Now</div>
+
+              <div class="beam" id="beam"></div>
+              <div class="beamHead" id="beamHead"></div>
+
+              <div class="hourScale" id="hourScale"></div>
+              <div class="precision" id="precision"></div>
+            </div>
+
+            <div class="nowNextBar">
+              <div class="nnCard now">
+                <div class="nnEmoji" id="nnNowEmoji">🧸</div>
+                <div style="min-width:0">
+                  <p class="nnTitle" id="nnNowTitle">Current: —</p>
+                  <div class="nnTime" id="nnNowTime">—</div>
+                </div>
+                <span class="nnTag now">CURRENT</span>
+              </div>
+
+              <div class="nnCard">
+                <div class="nnEmoji" id="nnNextEmoji">🧸</div>
+                <div style="min-width:0">
+                  <p class="nnTitle" id="nnNextTitle">Next: —</p>
+                  <div class="nnTime" id="nnNextTime">—</div>
+                </div>
+                <span class="nnTag next">NEXT</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="miniWrap">
+            <div class="miniTitle">
+              <div class="tiny" style="font-weight:900">Mini timetable</div>
+              <div class="tiny" id="miniCount">0</div>
+            </div>
+            <div class="miniList" id="miniList"></div>
+            <div class="hint" style="margin-top:10px">Small on purpose. Timeline is the main view.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="adminPanel" style="display:none; margin-top:12px">
+      <div class="hd">
+        <div style="font-weight:1000">🔧 Parent Mode</div>
+        <div class="tools">
+          <button id="addTemplate" class="ghost">+ Add task (template)</button>
+          <button id="clearDay" class="danger">Clear this day</button>
+        </div>
+      </div>
+
+      <div class="bd">
+        <div class="sleepPanel">
+          <div>
+            <b>Wake-up & Bedtime</b>
+            <div class="note">Bedtime can be after midnight. Tasks outside the window are blocked.</div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+            <div>
+              <div class="tiny">Wake-up</div>
+              <input id="wakeInput" type="time" step="600" value="08:30" />
+            </div>
+            <div>
+              <div class="tiny">Bedtime</div>
+              <input id="bedInput" type="time" step="600" value="01:00" />
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap">
+            <button id="saveSleep" class="primary">Save</button>
+          </div>
+        </div>
+
+        <div class="schoolPanel">
+          <div>
+            <b>School (Fixed)</b>
+            <div class="note">School is fixed like Sleep. No tasks are allowed during School time.</div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+            <div>
+              <div class="tiny">Start</div>
+              <input id="schoolStart" type="time" step="600" value="09:00" />
+            </div>
+            <div>
+              <div class="tiny">End</div>
+              <input id="schoolEnd" type="time" step="600" value="14:00" />
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap">
+            <button id="saveSchool" class="primary">Save</button>
+          </div>
+        </div>
+
+        <div class="vehiclePanel">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="emoTpl">🧭</div>
+            <div>
+              <b>Vehicle style</b>
+              <div class="note">Choose what moves on the path: Car / Train / Horse / Plane</div>
+            </div>
+          </div>
+          <div style="flex:1"></div>
+          <select id="vehicleSelect">
+            <option value="car">🚗 Car (Road)</option>
+            <option value="train">🚆 Train (Rail)</option>
+            <option value="horse">🐎 Horse (Path)</option>
+            <option value="plane">✈️ Plane (Sky)</option>
+          </select>
+          <button id="saveVehicle" class="primary">Save Vehicle</button>
+        </div>
+
+        <div class="row2">
+          <div>
+            <div class="tiny" style="font-weight:900;margin-bottom:8px">Task palette (tap to add)</div>
+            <div class="paletteGrid" id="paletteGrid"></div>
+            <div class="hint" style="margin-top:10px">Add special tasks (e.g., Eid) using “Add task (template)”.</div>
+          </div>
+
+          <div>
+            <div class="tiny" style="font-weight:900;margin-bottom:8px">Day schedule (sorted by time)</div>
+            <div class="schedList" id="adminList"></div>
+            <div class="hint" id="overlapHint" style="margin-top:10px; display:none; color:var(--warn)">
+              Warning: Some tasks overlap in time. (Allowed, but better to fix)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" id="weekPanel" style="display:none">
+    <div class="hd">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="font-weight:1000">📅 Week View</div>
+        <div class="tiny" id="weekSub">Tap any day to open it</div>
+      </div>
+      <div class="tools">
+        <button id="weekBack" class="primary">Back ⬅️</button>
+      </div>
+    </div>
+    <div class="bd">
+      <div class="weekGrid" id="weekGrid"></div>
+    </div>
+  </section>
+</div>
+
+<div class="modalBack" id="modalBack">
+  <div class="modal">
+    <div class="mhd">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="emoTpl" id="mEmoji">🟦</div>
+        <div>
+          <div style="font-weight:1000" id="mTitle">Add task</div>
+          <div class="tiny" id="mSub">Pick time (10-min steps), then OK</div>
+        </div>
+      </div>
+      <button class="ghost" id="mClose">Close</button>
+    </div>
+    <div class="mbd">
+      <div class="fields">
+        <div class="field">
+          <label>From</label>
+          <input type="time" id="mStart" step="600" value="09:00">
+          <div class="tiny" id="mStart12">—</div>
+        </div>
+        <div class="field">
+          <label>To</label>
+          <input type="time" id="mEnd" step="600" value="10:00">
+          <div class="tiny" id="mEnd12">—</div>
+        </div>
+      </div>
+      <div style="height:10px"></div>
+      <div class="hint" id="sleepHint">—</div>
+    </div>
+    <div class="mft">
+      <button class="primary" id="mOk">OK ✅</button>
+      <button class="ghost" id="mCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const KEY = "kid_schedule_v8_midnight_vehicle_beam_fixedschool_weekview";
+
+  const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+  function timeToMin(t){ const [h,m]=t.split(":").map(Number); return h*60+m; }
+  function minToTime(min){
+    min = Math.max(0, Math.min(23*60+59, min));
+    const h=String(Math.floor(min/60)).padStart(2,"0");
+    const m=String(min%60).padStart(2,"0");
+    return `${h}:${m}`;
+  }
+  function nowMin(){ const d=new Date(); return d.getHours()*60+d.getMinutes(); }
+  function cryptoId(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(2,6); }
+
+  function fmt12(t){
+    if(!t || !t.includes(":")) return "—";
+    let [hh,mm] = t.split(":").map(Number);
+    const ampm = (hh>=12) ? "PM" : "AM";
+    hh = hh % 12;
+    if(hh===0) hh = 12;
+    return `${hh}:${String(mm).padStart(2,"0")} ${ampm}`;
+  }
+  function fmtRange12(s,e){ return `${fmt12(s)} – ${fmt12(e)}`; }
+  function fmtClock12(){
+    const d = new Date();
+    let h = d.getHours();
+    const m = d.getMinutes();
+    const ampm = (h>=12) ? "PM" : "AM";
+    h = h % 12; if(h===0) h=12;
+    return `${h}:${String(m).padStart(2,"0")} ${ampm}`;
+  }
+  function fmtHour24(minWin){
+    const h = Math.floor((minWin % 1440) / 60);
+    return String(h).padStart(2,"0") + ":00";
+  }
+
+  function getSleepRange(wakeStr, bedStr){
+    const wake = timeToMin(wakeStr);
+    let bed = timeToMin(bedStr);
+    const crosses = bed <= wake;
+    if(crosses) bed += 1440;
+    return { wake, bed, crosses };
+  }
+  function toWindowMin(min0, range){
+    if(range.crosses){
+      const bedOriginal = range.bed - 1440;
+      if(min0 <= bedOriginal) return min0 + 1440;
+    }
+    return min0;
+  }
+  function isInsideAwakeWindow(startMin0, endMin0, wakeStr, bedStr){
+    const r = getSleepRange(wakeStr, bedStr);
+    let s = toWindowMin(startMin0, r);
+    let e = toWindowMin(endMin0, r);
+    if(e <= s) e += 1440;
+    return (s >= r.wake) && (e <= r.bed);
+  }
+  function rangesOverlap(s1,e1,s2,e2){
+    return Math.max(s1,s2) < Math.min(e1,e2);
+  }
+
+  function defaultState(){
+    const baseSleep = {wake:"08:30", bed:"01:00"};
+    const baseSchool = {start:"09:00", end:"14:00"};
+    return {
+      templates: [
+        { id: cryptoId(), name:"Food", emoji:"🍽️" },
+        { id: cryptoId(), name:"Prayer", emoji:"🕌" },
+        { id: cryptoId(), name:"Shower", emoji:"🚿" },
+        { id: cryptoId(), name:"Outdoor play", emoji:"⚽" },
+        { id: cryptoId(), name:"Shopping", emoji:"🛒" },
+        { id: cryptoId(), name:"Park", emoji:"🌳" },
+        { id: cryptoId(), name:"Nap", emoji:"💤" },
+        { id: cryptoId(), name:"Screen time", emoji:"📺" },
+      ],
+      days: {0:[],1:[],2:[],3:[],4:[],5:[],6:[]},
+      sleep: {0:{...baseSleep},1:{...baseSleep},2:{...baseSleep},3:{...baseSleep},4:{...baseSleep},5:{wake:"09:00",bed:"01:30"},6:{wake:"09:00",bed:"01:30"}},
+      school: {0:{...baseSchool},1:{...baseSchool},2:{...baseSchool},3:{...baseSchool},4:{...baseSchool},5:{start:"",end:""},6:{start:"",end:""}},
+      vehicle: "car"
+    };
+  }
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return defaultState();
+      const s = JSON.parse(raw);
+      const d = defaultState();
+
+      if(!s || !s.days || !s.sleep) return d;
+
+      for(let k in d){
+        if(s[k] == null) s[k] = d[k];
+      }
+      if(!s.school) s.school = d.school;
+
+      for(let day=0; day<=6; day++){
+        if(!s.days[day]) s.days[day]=[];
+        if(!s.sleep[day]) s.sleep[day]=d.sleep[day];
+        if(!s.school[day]) s.school[day]=d.school[day];
+      }
+      if(!s.vehicle) s.vehicle="car";
+      if(!s.templates) s.templates=d.templates;
+      return s;
+    }catch{ return defaultState(); }
+  }
+  function save(){ localStorage.setItem(KEY, JSON.stringify(state.data)); }
+
+  function sortDay(arr){
+    arr.sort((a,b)=> timeToMin(a.start)-timeToMin(b.start));
+    return arr;
+  }
+
+  function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+  const state = {
+    mode:"kid",
+    day: (new Date()).getDay(),
+    data: load(),
+    modal: { open:false, template:null, mode:"add", editId:null },
+    view: "main"
+  };
+
+  const daySelect = document.getElementById("daySelect");
+  const weekBtn = document.getElementById("weekBtn");
+  const toggleMode = document.getElementById("toggleMode");
+  const resetBtn = document.getElementById("reset");
+
+  const mainView = document.getElementById("mainView");
+  const weekPanel = document.getElementById("weekPanel");
+  const weekBack = document.getElementById("weekBack");
+  const weekGrid = document.getElementById("weekGrid");
+
+  const adminPanel = document.getElementById("adminPanel");
+  const clockEl = document.getElementById("clock");
+  const todayLabel = document.getElementById("todayLabel");
+  const dayWindow = document.getElementById("dayWindow");
+
+  const miniList = document.getElementById("miniList");
+  const miniCount = document.getElementById("miniCount");
+
+  const timelineBox = document.getElementById("timelineBox");
+  const lane = document.getElementById("lane");
+  const railTies = document.getElementById("railTies");
+  const car = document.getElementById("car");
+  const carLabel = document.getElementById("carLabel");
+
+  const beam = document.getElementById("beam");
+  const beamHead = document.getElementById("beamHead");
+
+  const hourScale = document.getElementById("hourScale");
+
+  const nnNowEmoji = document.getElementById("nnNowEmoji");
+  const nnNowTitle = document.getElementById("nnNowTitle");
+  const nnNowTime = document.getElementById("nnNowTime");
+
+  const nnNextEmoji = document.getElementById("nnNextEmoji");
+  const nnNextTitle = document.getElementById("nnNextTitle");
+  const nnNextTime = document.getElementById("nnNextTime");
+
+  const paletteGrid = document.getElementById("paletteGrid");
+  const adminList = document.getElementById("adminList");
+  const overlapHint = document.getElementById("overlapHint");
+
+  const addTemplateBtn = document.getElementById("addTemplate");
+  const clearDayBtn = document.getElementById("clearDay");
+
+  const wakeInput = document.getElementById("wakeInput");
+  const bedInput = document.getElementById("bedInput");
+  const saveSleepBtn = document.getElementById("saveSleep");
+
+  const schoolStartInput = document.getElementById("schoolStart");
+  const schoolEndInput = document.getElementById("schoolEnd");
+  const saveSchoolBtn = document.getElementById("saveSchool");
+
+  const vehicleSelect = document.getElementById("vehicleSelect");
+  const saveVehicleBtn = document.getElementById("saveVehicle");
+
+  const modalBack = document.getElementById("modalBack");
+  const mEmoji = document.getElementById("mEmoji");
+  const mTitle = document.getElementById("mTitle");
+  const mSub = document.getElementById("mSub");
+  const mStart = document.getElementById("mStart");
+  const mEnd = document.getElementById("mEnd");
+  const mStart12 = document.getElementById("mStart12");
+  const mEnd12 = document.getElementById("mEnd12");
+  const sleepHint = document.getElementById("sleepHint");
+  const mClose = document.getElementById("mClose");
+  const mCancel = document.getElementById("mCancel");
+  const mOk = document.getElementById("mOk");
+
+  function getSleepForDay(dayIndex = state.day){
+    return state.data.sleep[dayIndex] || {wake:"08:30", bed:"01:00"};
+  }
+  function getSchoolForDay(dayIndex = state.day){
+    return (state.data.school && state.data.school[dayIndex]) ? state.data.school[dayIndex] : {start:"", end:""};
+  }
+
+  function applyVehicleStyle(){
+    const v = state.data.vehicle || "car";
+    vehicleSelect.value = v;
+
+    lane.classList.remove("road","rail","sky");
+    railTies.style.display = "none";
+
+    if(v === "train"){
+      lane.classList.add("rail");
+      railTies.style.display = "";
+      car.textContent = "🚆";
+    } else if(v === "plane"){
+      lane.classList.add("sky");
+      car.textContent = "✈️";
+    } else if(v === "horse"){
+      lane.classList.add("road");
+      car.textContent = "🐎";
+    } else {
+      lane.classList.add("road");
+      car.textContent = "🚗";
+    }
+  }
+
+  function setView(view){
+    state.view = view;
+
+    if(view === "week"){
+      mainView.style.display = "none";
+      weekPanel.style.display = "";
+      toggleMode.style.display = "none";
+      renderWeek();
+    }else{
+      weekPanel.style.display = "none";
+      mainView.style.display = "";
+      toggleMode.style.display = "";
+      render();
+    }
+  }
+
+  function setMode(mode){
+    state.mode = mode;
+    if(mode==="admin"){
+      adminPanel.style.display = "";
+      toggleMode.textContent = "Kid Mode 👦";
+      toggleMode.classList.remove("primary");
+      toggleMode.classList.add("ghost");
+
+      const sl = getSleepForDay();
+      wakeInput.value = sl.wake;
+      bedInput.value = sl.bed;
+
+      const sc = getSchoolForDay();
+      schoolStartInput.value = sc.start || "";
+      schoolEndInput.value = sc.end || "";
+
+      applyVehicleStyle();
+    }else{
+      adminPanel.style.display = "none";
+      toggleMode.textContent = "Parent Mode 🔧";
+      toggleMode.classList.add("primary");
+      toggleMode.classList.remove("ghost");
+    }
+    render();
+  }
+
+  function setDay(d){
+    state.day = Number(d);
+    if(state.mode==="admin"){
+      const sl = getSleepForDay();
+      wakeInput.value = sl.wake;
+      bedInput.value = sl.bed;
+
+      const sc = getSchoolForDay();
+      schoolStartInput.value = sc.start || "";
+      schoolEndInput.value = sc.end || "";
+
+      applyVehicleStyle();
+    }
+    render();
+  }
+
+  function normalizeAndSortForWindow(arr, wakeStr, bedStr){
+    const r = getSleepRange(wakeStr, bedStr);
+
+    const mapped = arr.map(it=>{
+      const s0 = timeToMin(it.start);
+      const e0 = timeToMin(it.end);
+
+      let s = toWindowMin(s0, r);
+      let e = toWindowMin(e0, r);
+      if(e <= s) e += 1440;
+
+      return {...it, _s:s, _e:e};
+    });
+
+    mapped.sort((a,b)=> a._s - b._s);
+    return {r, mapped};
+  }
+
+  function getSchoolWindowRange(sl, sc){
+    if(!sc || !sc.start || !sc.end) return null;
+
+    const r = getSleepRange(sl.wake, sl.bed);
+
+    let s = toWindowMin(timeToMin(sc.start), r);
+    let e = toWindowMin(timeToMin(sc.end), r);
+    if(e <= s) e += 1440;
+
+    s = clamp(s, r.wake, r.bed);
+    e = clamp(e, r.wake, r.bed);
+
+    if(e - s < 10) return null;
+    return { _s:s, _e:e, start: sc.start, end: sc.end };
+  }
+
+  function findCurrent(arrMapped, nm0, wakeStr, bedStr){
+    const r = getSleepRange(wakeStr, bedStr);
+    const nm = toWindowMin(nm0, r);
+
+    for(let i=0;i<arrMapped.length;i++){
+      let a = arrMapped[i]._s;
+      let b = arrMapped[i]._e;
+      if(nm >= a && nm < b) return i;
+    }
+    return -1;
+  }
+  function findNext(arrMapped, nm0, wakeStr, bedStr){
+    const r = getSleepRange(wakeStr, bedStr);
+    const nm = toWindowMin(nm0, r);
+
+    for(let i=0;i<arrMapped.length;i++){
+      let a = arrMapped[i]._s;
+      if(nm < a) return i;
+    }
+    return -1;
+  }
+
+  function hasOverlap(arr){
+    const s = sortDay([...arr]);
+    for(let i=0;i<s.length-1;i++){
+      if(timeToMin(s[i].end) > timeToMin(s[i+1].start)) return true;
+    }
+    return false;
+  }
+
+  function openModal(template){
+    state.modal.open = true;
+    state.modal.template = template;
+    state.modal.mode = "add";
+    state.modal.editId = null;
+
+    mEmoji.textContent = template.emoji || "🟦";
+    mTitle.textContent = `Add: ${template.name}`;
+    mSub.textContent = "Pick time (10-min steps), then OK";
+
+    const sl = getSleepForDay();
+    const sc = getSchoolForDay();
+    const r = getSleepRange(sl.wake, sl.bed);
+
+    const nm0 = nowMin();
+    let start0 = Math.ceil((nm0 + 10) / 10) * 10;
+
+    let startW = toWindowMin(start0, r);
+    startW = clamp(startW, r.wake, r.bed - 10);
+
+    let endW = clamp(startW + 60, startW + 10, r.bed);
+
+    mStart.value = minToTime(startW % 1440);
+    mEnd.value = minToTime(endW % 1440);
+
+    mStart12.textContent = fmt12(mStart.value);
+    mEnd12.textContent = fmt12(mEnd.value);
+
+    const schoolRange = getSchoolWindowRange(sl, sc);
+    const schoolTxt = schoolRange ? ` | School: ${fmt12(sc.start)}–${fmt12(sc.end)} (blocked)` : "";
+    sleepHint.textContent = `Allowed window: 🌅 ${fmt12(sl.wake)} → 😴 ${fmt12(sl.bed)} (outside blocked)${schoolTxt}`;
+
+    modalBack.style.display = "flex";
+  }
+
+  function openEditModal(item){
+    state.modal.open = true;
+    state.modal.mode = "edit";
+    state.modal.editId = item.id;
+    state.modal.template = { id: item.templateId || "custom", name: item.name, emoji: item.emoji };
+
+    mEmoji.textContent = item.emoji || "🟦";
+    mTitle.textContent = `Edit: ${item.name}`;
+    mSub.textContent = "Update time (10-min steps), then OK";
+
+    mStart.value = item.start;
+    mEnd.value = item.end;
+    mStart12.textContent = fmt12(mStart.value);
+    mEnd12.textContent = fmt12(mEnd.value);
+
+    const sl = getSleepForDay();
+    const sc = getSchoolForDay();
+    const schoolRange = getSchoolWindowRange(sl, sc);
+    const schoolTxt = schoolRange ? ` | School: ${fmt12(sc.start)}–${fmt12(sc.end)} (blocked)` : "";
+    sleepHint.textContent = `Allowed window: 🌅 ${fmt12(sl.wake)} → 😴 ${fmt12(sl.bed)} (outside blocked)${schoolTxt}`;
+
+    modalBack.style.display = "flex";
+  }
+
+  function closeModal(){
+    state.modal.open = false;
+    state.modal.template = null;
+    state.modal.mode = "add";
+    state.modal.editId = null;
+    modalBack.style.display = "none";
+  }
+
+  function isInsideSchoolBlocked(startMin0, endMin0){
+    const sl = getSleepForDay();
+    const sc = getSchoolForDay();
+    const schoolRange = getSchoolWindowRange(sl, sc);
+    if(!schoolRange) return false;
+
+    const r = getSleepRange(sl.wake, sl.bed);
+
+    let s = toWindowMin(startMin0, r);
+    let e = toWindowMin(endMin0, r);
+    if(e <= s) e += 1440;
+
+    return rangesOverlap(s, e, schoolRange._s, schoolRange._e);
+  }
+
+  function addScheduleFromModal(){
+    const t = state.modal.template;
+    if(!t) return;
+
+    const start = mStart.value;
+    const end = mEnd.value;
+
+    if(!start || !end) return alert("Pick time.");
+    if(timeToMin(end) === timeToMin(start)) return alert('"To" must be different from "From".');
+
+    const sl = getSleepForDay();
+    const s0 = timeToMin(start);
+    const e0 = timeToMin(end);
+
+    const okWindow = isInsideAwakeWindow(s0, e0, sl.wake, sl.bed);
+    if(!okWindow){
+      return alert(`Blocked ❌\nTask must be inside:\nWake ${fmt12(sl.wake)} → Bed ${fmt12(sl.bed)}`);
+    }
+
+    if(isInsideSchoolBlocked(s0, e0)){
+      const sc = getSchoolForDay();
+      return alert(`Blocked ❌\nNo tasks allowed during School:\n${fmt12(sc.start)} → ${fmt12(sc.end)}`);
+    }
+
+    const arr = state.data.days[state.day];
+
+    if(state.modal.mode === "edit" && state.modal.editId){
+      const idx = arr.findIndex(x => x.id === state.modal.editId);
+      if(idx >= 0){
+        arr[idx].start = start;
+        arr[idx].end = end;
+      }
+    }else{
+      const item = {
+        id: cryptoId(),
+        templateId: t.id,
+        name: t.name,
+        emoji: t.emoji,
+        start, end
+      };
+      arr.push(item);
+    }
+
+    sortDay(arr);
+    save();
+    closeModal();
+    render();
+  }
+
+  function renderClock(){
+    clockEl.textContent = fmtClock12();
+    todayLabel.textContent = `Day: ${DAY_NAMES[state.day]}`;
+
+    const sl = getSleepForDay();
+    const sc = getSchoolForDay();
+
+    const schoolTxt = (sc && sc.start && sc.end)
+      ? ` | 🏫 ${fmt12(sc.start)}–${fmt12(sc.end)}`
+      : "";
+
+    dayWindow.textContent = `🌅 ${fmt12(sl.wake)} → 😴 ${fmt12(sl.bed)}${schoolTxt}`;
+  }
+
+  function clearTimelineOverlays(){
+    [...timelineBox.querySelectorAll(".block, .markerLine, .markerTag")].forEach(x=>x.remove());
+    hourScale.innerHTML = "";
+    beam.style.width = "0px";
+    beamHead.style.left = "-9999px";
+  }
+
+  function yFromTime(tMin, range, topPad, innerH){
+    const span = Math.max(1, range.max - range.min);
+    const clamped = Math.max(range.min, Math.min(range.max, tMin));
+    const pct = (clamped - range.min) / span;
+    return topPad + pct * innerH;
+  }
+
+  function addMarker(kind, label, icon, tMin, range, topPad, innerH){
+    const y = yFromTime(tMin, range, topPad, innerH);
+
+    const line = document.createElement("div");
+    line.className = "markerLine" + (kind==="wake" ? " wake" : "");
+    line.style.top = `${y}px`;
+
+    const tag = document.createElement("div");
+    tag.className = "markerTag" + (kind==="wake" ? " wake" : "");
+    tag.style.top = `${y}px`;
+    tag.innerHTML = `<span class="markerPill">${icon}</span> ${label}`;
+
+    timelineBox.appendChild(line);
+    timelineBox.appendChild(tag);
+  }
+
+  function buildHourScale(range, topPad, innerH){
+    const startHour = Math.ceil(range.min / 60);
+    const endHour = Math.floor(range.max / 60);
+
+    for(let h = startHour; h <= endHour; h++){
+      const t = h * 60;
+      const y = yFromTime(t, range, topPad, innerH);
+
+      const dash = document.createElement("div");
+      dash.className = "hourDash";
+      dash.style.top = `${y}px`;
+
+      const tick = document.createElement("div");
+      tick.className = "hourTick";
+      tick.style.top = `${y}px`;
+      tick.textContent = fmtHour24(t);
+
+      hourScale.appendChild(dash);
+      hourScale.appendChild(tick);
+    }
+  }
+
+  function composeForKid(arr){
+    const sl = getSleepForDay();
+    const sc = getSchoolForDay();
+
+    const {mapped} = normalizeAndSortForWindow(arr, sl.wake, sl.bed);
+    const schoolRange = getSchoolWindowRange(sl, sc);
+
+    let out = [...mapped];
+    if(schoolRange){
+      out.push({
+        id: "__school__",
+        templateId: "__school__",
+        name: "School",
+        emoji: "🏫",
+        start: sc.start,
+        end: sc.end,
+        _s: schoolRange._s,
+        _e: schoolRange._e,
+        _fixed: true
+      });
+      out.sort((a,b)=>a._s - b._s);
+    }
+    return {mapped: out};
+  }
+
+  function renderTimeline(arr){
+    clearTimelineOverlays();
+
+    const topPad = 14;
+    const bottomPad = 14;
+    const innerH = timelineBox.clientHeight - topPad - bottomPad;
+
+    const sl = getSleepForDay();
+    const sc = getSchoolForDay();
+
+    const r = getSleepRange(sl.wake, sl.bed);
+    const range = {min: r.wake, max: r.bed};
+
+    addMarker("wake", `Wake-up: ${fmt12(sl.wake)}`, "🌅", r.wake, range, topPad, innerH);
+    addMarker("bed", `Bedtime: ${fmt12(sl.bed)}`, "😴", r.bed, range, topPad, innerH);
+
+    buildHourScale(range, topPad, innerH);
+
+    const baseArr = sortDay([...arr]);
+    const {mapped} = composeForKid(baseArr);
+
+    const nm0 = nowMin();
+    const nm = toWindowMin(nm0, r);
+    const yCar = yFromTime(nm, range, topPad, innerH);
+    car.style.top = `${yCar}px`;
+    carLabel.style.top = `${yCar}px`;
+
+    const curIdx = (() => {
+      for(let i=0;i<mapped.length;i++){
+        if(nm >= mapped[i]._s && nm < mapped[i]._e) return i;
+      }
+      return -1;
+    })();
+
+    if(curIdx >= 0){
+      carLabel.textContent = `${mapped[curIdx].emoji}`;
+    }else{
+      let nidx = -1;
+      for(let i=0;i<mapped.length;i++){
+        if(nm < mapped[i]._s){ nidx=i; break; }
+      }
+      carLabel.textContent = (nidx>=0) ? `${mapped[nidx].emoji}` : "😴";
+    }
+
+    const schoolRange = getSchoolWindowRange(sl, sc);
+    if(schoolRange){
+      const y1 = yFromTime(schoolRange._s, range, topPad, innerH);
+      const y2 = yFromTime(schoolRange._e, range, topPad, innerH);
+      const h = Math.max(38, y2 - y1);
+
+      const block = document.createElement("div");
+      block.className = "block fixed" + ((curIdx >= 0 && mapped[curIdx].id==="__school__") ? " current":"");
+      block.style.top = `${y1}px`;
+      block.style.height = `${h}px`;
+      block.innerHTML = `
+        <div class="emo">🏫</div>
+        <div class="btxt">
+          <div class="bname">School</div>
+          <div class="btime">${fmtRange12(sc.start, sc.end)}</div>
+        </div>
+      `;
+      timelineBox.appendChild(block);
+    }
+
+    const {mapped: mappedTasksOnly} = normalizeAndSortForWindow(baseArr, sl.wake, sl.bed);
+    const curTaskIdx = findCurrent(mappedTasksOnly, nm0, sl.wake, sl.bed);
+
+    mappedTasksOnly.forEach((it, i)=>{
+      const y1 = yFromTime(it._s, range, topPad, innerH);
+      const y2 = yFromTime(it._e, range, topPad, innerH);
+      const h = Math.max(38, y2 - y1);
+
+      const block = document.createElement("div");
+      block.className = "block" + ((i===curTaskIdx) ? " current":"");
+      block.style.top = `${y1}px`;
+      block.style.height = `${h}px`;
+
+      block.innerHTML = `
+        <div class="emo">${it.emoji}</div>
+        <div class="btxt">
+          <div class="bname">${it.name}</div>
+          <div class="btime">${fmtRange12(it.start, it.end)}</div>
+        </div>
+      `;
+      timelineBox.appendChild(block);
+    });
+
+    const BLOCK_RIGHT = 180;
+
+    const boxRect = timelineBox.getBoundingClientRect();
+    const carRect = car.getBoundingClientRect();
+
+    const startX = (carRect.left - boxRect.left) + (carRect.width / 2);
+    const endX = timelineBox.clientWidth - BLOCK_RIGHT;
+
+    const beamW = Math.max(0, startX - endX);
+    const beamH = 14;
+
+    beam.style.top = `${yCar - (beamH/2)}px`;
+    beam.style.left = `${endX}px`;
+    beam.style.width = `${beamW}px`;
+
+    beamHead.style.top = `${yCar - 7}px`;
+    beamHead.style.left = `${endX - 1}px`;
+  }
+
+  function renderNowNext(arr){
+    const sl = getSleepForDay();
+    const baseArr = sortDay([...arr]);
+
+    const nm0 = nowMin();
+    const r = getSleepRange(sl.wake, sl.bed);
+    const nm = toWindowMin(nm0, r);
+
+    const {mapped} = composeForKid(baseArr);
+
+    let cur = null;
+    for(let i=0;i<mapped.length;i++){
+      if(nm >= mapped[i]._s && nm < mapped[i]._e){ cur = mapped[i]; break; }
+    }
+    let next = null;
+    for(let i=0;i<mapped.length;i++){
+      if(nm < mapped[i]._s){ next = mapped[i]; break; }
+    }
+
+    if(cur){
+      nnNowEmoji.textContent = cur.emoji || "🧸";
+      nnNowTitle.textContent = `Current: ${cur.name}`;
+      nnNowTime.textContent = `${fmtRange12(cur.start, cur.end)}`;
+    }else{
+      nnNowEmoji.textContent = "😴";
+      nnNowTitle.textContent = "Current: (No task)";
+      nnNowTime.textContent = `Window: ${fmt12(sl.wake)} → ${fmt12(sl.bed)}`;
+    }
+
+    if(next){
+      nnNextEmoji.textContent = next.emoji || "🧸";
+      nnNextTitle.textContent = `Next: ${next.name}`;
+      nnNextTime.textContent = `${fmtRange12(next.start, next.end)}`;
+    }else{
+      nnNextEmoji.textContent = "😴";
+      nnNextTitle.textContent = "Next: Bedtime";
+      nnNextTime.textContent = `${fmt12(sl.bed)}`;
+    }
+  }
+
+  function renderMini(arr){
+    miniList.innerHTML = "";
+    const sl = getSleepForDay();
+    const sc = getSchoolForDay();
+    miniCount.textContent = `${arr.length} tasks`;
+
+    const baseArr = sortDay([...arr]);
+
+    if(baseArr.length===0){
+      miniList.innerHTML = `<div class="tiny">No tasks for this day. Parent Mode to add tasks.</div>`;
+    }else{
+      baseArr.forEach((it)=>{
+        const div = document.createElement("div");
+        div.className = "miniItem";
+        div.innerHTML = `
+          <div class="emo2">${it.emoji}</div>
+          <div style="min-width:0">
+            <div style="font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${it.name}</div>
+            <div class="meta">${fmtRange12(it.start, it.end)}</div>
+          </div>
+        `;
+        miniList.appendChild(div);
+      });
+    }
+
+    if(sc && sc.start && sc.end){
+      const s = document.createElement("div");
+      s.className = "miniItem";
+      s.innerHTML = `
+        <div class="emo2" style="background:rgba(59,130,246,.10);border-color:rgba(59,130,246,.20)">🏫</div>
+        <div style="min-width:0">
+          <div style="font-weight:900">School (Fixed)</div>
+          <div class="meta">${fmtRange12(sc.start, sc.end)}</div>
+        </div>
+      `;
+      miniList.appendChild(s);
+    }
+
+    const w = document.createElement("div");
+    w.className = "miniItem";
+    w.innerHTML = `
+      <div class="emo2" style="background:rgba(59,130,246,.10);border-color:rgba(59,130,246,.20)">🌅</div>
+      <div style="min-width:0">
+        <div style="font-weight:900">Wake-up</div>
+        <div class="meta">${fmt12(sl.wake)}</div>
+      </div>
+    `;
+    miniList.appendChild(w);
+
+    const b = document.createElement("div");
+    b.className = "miniItem";
+    b.innerHTML = `
+      <div class="emo2" style="background:rgba(239,68,68,.10);border-color:rgba(239,68,68,.20)">😴</div>
+      <div style="min-width:0">
+        <div style="font-weight:900">Bedtime</div>
+        <div class="meta">${fmt12(sl.bed)}</div>
+      </div>
+    `;
+    miniList.appendChild(b);
+  }
+
+  function renderPalette(){
+    paletteGrid.innerHTML = "";
+    state.data.templates.forEach(t=>{
+      const tile = document.createElement("div");
+      tile.className = "taskTile";
+      tile.innerHTML = `
+        <div class="emoTpl">${t.emoji || "🟦"}</div>
+        <div>
+          <div class="tname">${t.name}</div>
+          <div class="tmini">Tap to add</div>
+        </div>
+      `;
+      tile.addEventListener("click", ()=> openModal(t));
+      paletteGrid.appendChild(tile);
+    });
+  }
+
+  function renderAdmin(){
+    renderPalette();
+
+    const arr = state.data.days[state.day];
+    sortDay(arr);
+
+    overlapHint.style.display = hasOverlap(arr) ? "" : "none";
+
+    adminList.innerHTML = "";
+
+    const sc = getSchoolForDay();
+    if(sc && sc.start && sc.end){
+      const fixed = document.createElement("div");
+      fixed.className = "schedItem fixed";
+      fixed.innerHTML = `
+        <div class="emoTpl">🏫</div>
+        <div class="timeBox">
+          <b>${fmtRange12(sc.start, sc.end)}</b>
+          <span>School (Fixed)</span>
+        </div>
+        <div class="spacer"></div>
+        <button class="iconBtn ghost" title="Edit in School panel">🔒</button>
+      `;
+      fixed.querySelector("button").addEventListener("click", ()=>{
+        alert("Edit School time from: School (Fixed) panel.");
+      });
+      adminList.appendChild(fixed);
+    }
+
+    if(arr.length===0){
+      adminList.insertAdjacentHTML("beforeend", `<div class="tiny">Schedule is empty. Tap any task from the left.</div>`);
+      return;
+    }
+
+    const sl = getSleepForDay();
+    const nm0 = nowMin();
+    const {mapped} = normalizeAndSortForWindow(arr, sl.wake, sl.bed);
+    const curIdx = findCurrent(mapped, nm0, sl.wake, sl.bed);
+
+    mapped.forEach((it,i)=>{
+      const div = document.createElement("div");
+      div.className = "schedItem" + (i===curIdx ? " current":"");
+      div.innerHTML = `
+        <div class="emoTpl">${it.emoji}</div>
+        <div class="timeBox">
+          <b>${fmtRange12(it.start, it.end)}</b>
+          <span>${it.name}</span>
+        </div>
+        <div class="spacer"></div>
+        <button class="iconBtn ghost" title="Edit">✏️</button>
+        <button class="iconBtn danger" title="Delete">🗑️</button>
+      `;
+
+      const editBtn = div.querySelectorAll("button")[0];
+      const delBtn = div.querySelectorAll("button")[1];
+
+      editBtn.addEventListener("click", ()=> {
+        openEditModal({ id: it.id, templateId: it.templateId, name: it.name, emoji: it.emoji, start: it.start, end: it.end });
+      });
+
+      delBtn.addEventListener("click", ()=> {
+        const idx = state.data.days[state.day].findIndex(x=>x.id===it.id);
+        if(idx>=0){
+          state.data.days[state.day].splice(idx,1);
+          save(); render();
+        }
+      });
+
+      adminList.appendChild(div);
+    });
+  }
+
+  function renderKid(){
+    const arr = sortDay([...state.data.days[state.day]]);
+    renderMini(arr);
+    renderNowNext(arr);
+    requestAnimationFrame(()=> renderTimeline(arr));
+  }
+
+  function render(){
+    if(state.view !== "main") return;
+    daySelect.value = String(state.day);
+    renderClock();
+    applyVehicleStyle();
+    renderKid();
+    if(state.mode==="admin") renderAdmin();
+  }
+
+  function renderWeek(){
+    weekGrid.innerHTML = "";
+
+    for(let d=0; d<=6; d++){
+      const sl = getSleepForDay(d);
+      const sc = getSchoolForDay(d);
+      const arr = sortDay([...(state.data.days[d] || [])]);
+
+      const schoolTxt = (sc && sc.start && sc.end) ? `🏫 ${fmt12(sc.start)}–${fmt12(sc.end)}` : "🏫 —";
+      const windowTxt = `🌅 ${fmt12(sl.wake)} → 😴 ${fmt12(sl.bed)}`;
+
+      const card = document.createElement("div");
+      card.className = "weekCard";
+
+      const badge = arr.length ? `${arr.length} tasks` : "No tasks";
+
+      card.innerHTML = `
+        <div class="weekCardHd">
+          <div class="weekDayName">📌 ${DAY_NAMES[d]}</div>
+          <div class="weekBadge">${badge}</div>
+        </div>
+        <div class="weekCardBd">
+          <div class="weekMetaRow">
+            <span class="pill blue">${windowTxt}</span>
+            <span class="pill green">${schoolTxt}</span>
+          </div>
+          <div class="weekList" id="weekList_${d}"></div>
+        </div>
+      `;
+
+      const list = card.querySelector(`#weekList_${d}`);
+      if(arr.length === 0){
+        const empty = document.createElement("div");
+        empty.className = "weekItem";
+        empty.innerHTML = `
+          <div class="emo2" style="background:rgba(148,163,184,.18);border-color:rgba(148,163,184,.35)">—</div>
+          <div style="min-width:0">
+            <div style="font-weight:900">Empty</div>
+            <div class="meta">Tap to open this day</div>
+          </div>
+        `;
+        list.appendChild(empty);
+      }else{
+        const maxShow = 8;
+        arr.slice(0, maxShow).forEach(it=>{
+          const row = document.createElement("div");
+          row.className = "weekItem";
+          row.innerHTML = `
+            <div class="emo2">${it.emoji}</div>
+            <div style="min-width:0">
+              <div style="font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${it.name}</div>
+              <div class="meta">${fmtRange12(it.start, it.end)}</div>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+
+        if(arr.length > maxShow){
+          const more = document.createElement("div");
+          more.className = "weekItem";
+          more.innerHTML = `
+            <div class="emo2" style="background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.18)">➕</div>
+            <div style="min-width:0">
+              <div style="font-weight:900">${arr.length - maxShow} more…</div>
+              <div class="meta">Tap to open this day</div>
+            </div>
+          `;
+          list.appendChild(more);
+        }
+      }
+
+      card.addEventListener("click", ()=>{
+        setDay(d);
+        setView("main");
+      });
+
+      weekGrid.appendChild(card);
+    }
+  }
+
+  daySelect.addEventListener("change", e=> {
+    if(state.view === "week") return;
+    setDay(e.target.value);
+  });
+
+  weekBtn.addEventListener("click", ()=>{
+    setView(state.view === "week" ? "main" : "week");
+  });
+  weekBack.addEventListener("click", ()=>{
+    setView("main");
+  });
+
+  toggleMode.addEventListener("click", ()=> setMode(state.mode==="kid" ? "admin":"kid"));
+
+  resetBtn.addEventListener("click", ()=>{
+    localStorage.removeItem(KEY);
+    state.data = load();
+    render();
+    if(state.view === "week") renderWeek();
+  });
+
+  addTemplateBtn.addEventListener("click", ()=>{
+    const name = prompt("Task name (e.g., Eid visit)");
+    if(!name) return;
+    const emoji = prompt("Emoji (e.g., 🎉)", "🎉") || "🟦";
+    state.data.templates.push({ id: cryptoId(), name: name.trim(), emoji: emoji.trim() });
+    save();
+    renderAdmin();
+  });
+
+  clearDayBtn.addEventListener("click", ()=>{
+    if(!confirm("Clear schedule for this day?")) return;
+    state.data.days[state.day] = [];
+    save(); render();
+  });
+
+  saveSleepBtn.addEventListener("click", ()=>{
+    const w = wakeInput.value;
+    const b = bedInput.value;
+    if(!w || !b) return alert("Pick wake & bed time.");
+
+    state.data.sleep[state.day] = {wake:w, bed:b};
+
+    const sc = getSchoolForDay();
+    state.data.days[state.day] = state.data.days[state.day].filter(it=>{
+      const s0 = timeToMin(it.start);
+      const e0 = timeToMin(it.end);
+      const okWin = isInsideAwakeWindow(s0, e0, w, b);
+      if(!okWin) return false;
+
+      const r = getSleepRange(w, b);
+      const schoolRange = (sc && sc.start && sc.end) ? (() => {
+        let ss = toWindowMin(timeToMin(sc.start), r);
+        let ee = toWindowMin(timeToMin(sc.end), r);
+        if(ee <= ss) ee += 1440;
+        ss = clamp(ss, r.wake, r.bed);
+        ee = clamp(ee, r.wake, r.bed);
+        if(ee - ss < 10) return null;
+        return {ss, ee};
+      })() : null;
+
+      if(!schoolRange) return true;
+
+      let s = toWindowMin(s0, r);
+      let e = toWindowMin(e0, r);
+      if(e <= s) e += 1440;
+
+      return !rangesOverlap(s, e, schoolRange.ss, schoolRange.ee);
+    });
+
+    save();
+    render();
+    alert(`Saved ✅\nWake: ${fmt12(w)}\nBed: ${fmt12(b)}\nTasks outside are removed/blocked.`);
+  });
+
+  saveSchoolBtn.addEventListener("click", ()=>{
+    const sl = getSleepForDay();
+
+    const s = schoolStartInput.value || "";
+    const e = schoolEndInput.value || "";
+
+    if((s && !e) || (!s && e)){
+      return alert("Either set BOTH School Start & End, or leave BOTH empty to disable.");
+    }
+
+    if(s && e){
+      const okWin = isInsideAwakeWindow(timeToMin(s), timeToMin(e), sl.wake, sl.bed);
+      if(!okWin){
+        return alert(`School must be inside awake window:\nWake ${fmt12(sl.wake)} → Bed ${fmt12(sl.bed)}`);
+      }
+    }
+
+    state.data.school[state.day] = {start:s, end:e};
+
+    if(s && e){
+      state.data.days[state.day] = state.data.days[state.day].filter(it=>{
+        const s0 = timeToMin(it.start);
+        const e0 = timeToMin(it.end);
+        return !isInsideSchoolBlocked(s0, e0);
+      });
+    }
+
+    save();
+    render();
+    alert(s && e
+      ? `Saved ✅\nSchool: ${fmt12(s)} → ${fmt12(e)}\nTasks during school were removed/blocked.`
+      : `School disabled ✅`
+    );
+  });
+
+  saveVehicleBtn.addEventListener("click", ()=>{
+    state.data.vehicle = vehicleSelect.value;
+    save();
+    applyVehicleStyle();
+    render();
+  });
+
+  mClose.addEventListener("click", closeModal);
+  mCancel.addEventListener("click", closeModal);
+  modalBack.addEventListener("click", (e)=>{ if(e.target===modalBack) closeModal(); });
+  mOk.addEventListener("click", addScheduleFromModal);
+
+  mStart.addEventListener("input", ()=> mStart12.textContent = fmt12(mStart.value));
+  mEnd.addEventListener("input", ()=> mEnd12.textContent = fmt12(mEnd.value));
+
+  setDay(state.day);
+  setMode("kid");
+  render();
+  setInterval(()=> {
+    if(state.view === "main") render();
+  }, 15000);
+</script>
+</body>
+</html>
